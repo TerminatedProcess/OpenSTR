@@ -1,0 +1,71 @@
+# OpenSTR - Project aliases and functions
+# All commands defined here, sourced by .salias
+# Run 'help' to see all available commands
+# DB credentials live in api/.env (loaded by dotenv) — not exported here.
+
+set -gx OPENSTR_LOGS /tmp/openstr
+
+# ── Help ──
+function help
+    clear
+    cat ./.salias_help.txt
+end
+
+# ── Setup ──
+# npm 12 blocks dependency install scripts; bcrypt is approved in package.json allowScripts
+function install
+    npm install --ignore-scripts=false
+    test -f api/.env; or cp api/.env.example api/.env
+end
+
+# ── Database (docker compose) ──
+alias dbup='docker compose up -d --wait postgres'
+alias dbdown='docker compose stop postgres'
+alias dbshell='docker compose exec postgres psql -U openstr -d openstr'
+alias migrate='npm run db:migrate'
+alias rollback='npm run db:rollback'
+alias seed='npm run db:seed:demo'
+function dbreset
+    read -P "Wipe local DB volume and reseed? [y/N] " -l ok
+    test "$ok" = y; or return 1
+    docker compose down -v postgres
+    dbup; and migrate; and seed
+end
+
+# ── Run (dev servers, background, logs in $OPENSTR_LOGS) ──
+# `command npm`: bypass the sfw npm wrapper function — fish cannot background functions
+function run
+    mkdir -p $OPENSTR_LOGS
+    dbup; or return 1
+    command npm run dev:api > $OPENSTR_LOGS/api.log 2>&1 &
+    echo $last_pid > $OPENSTR_LOGS/api.pid
+    disown
+    command npm run dev:admin > $OPENSTR_LOGS/admin.log 2>&1 &
+    echo $last_pid > $OPENSTR_LOGS/admin.pid
+    disown
+    echo "API   "(_link http://localhost:3000)"   (logs: logs api)"
+    echo "Admin "(_link http://localhost:5173)"   (admin@demo.openstr.dev / admin123)"
+end
+
+# OSC 8 terminal hyperlink (clickable in Konsole)
+function _link
+    printf '\e]8;;%s\a%s\e]8;;\a' $argv[1] $argv[1]
+end
+
+function stop
+    for f in $OPENSTR_LOGS/*.pid
+        pkill -P (cat $f) 2>/dev/null; kill (cat $f) 2>/dev/null
+        rm -f $f
+    end
+    echo stopped
+end
+
+function logs
+    set -l which (test -n "$argv[1]"; and echo $argv[1]; or echo api)
+    tail -f $OPENSTR_LOGS/$which.log
+end
+
+# ── Build / check ──
+alias build='npm run build'
+alias lint='npm run lint'
+alias tests='npm test'

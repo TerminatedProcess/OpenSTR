@@ -1,0 +1,21 @@
+SETUP
+  install           npm install (approved install scripts) + create api/.env
+
+DATABASE (docker compose postgres)
+  dbup              Start postgres and wait until healthy
+  dbdown            Stop postgres
+  dbshell           psql into the openstr database
+  migrate           Run migrations
+  rollback          Roll back last migration
+  seed              Seed demo data
+  dbreset           Wipe volume, migrate, seed (asks first)
+
+RUN
+  run               Start DB + API (:3000) + admin (:5173) in background
+  stop              Stop API and admin dev servers
+  logs [api|admin]  Tail dev server log
+
+BUILD
+  build             Build all workspaces
+  lint              Lint all workspaces
+  tests             Run tests

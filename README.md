@@ -67,7 +67,7 @@ npm install
 docker run -d --name openstr-postgres \
   -e POSTGRES_DB=openstr \
   -e POSTGRES_USER=openstr \
-  -e POSTGRES_PASSWORD=openstr \
+  -e POSTGRES_PASSWORD=password \
   -p 5432:5432 \
   postgres:16-alpine
 ```
@@ -81,7 +81,7 @@ cp api/.env.example api/.env
 
 Default `.env` values:
 ```env
-DATABASE_URL=postgresql://openstr:openstr@localhost:5432/openstr
+DATABASE_URL=postgres://openstr:password@localhost:5432/openstr
 JWT_SECRET=dev-jwt-secret-change-in-production
 JWT_REFRESH_SECRET=dev-refresh-secret-change-in-production
 ```
